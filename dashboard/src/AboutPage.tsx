@@ -4,7 +4,7 @@ export default function AboutPage() {
       <section className="card">
         <h2>About this build</h2>
         <p>
-          Built with <strong>Claude Code</strong> (Claude Sonnet 5) across role-based
+          Built with <strong>Claude Code</strong> (Claude models) across role-based
           passes — architecture, algorithm design, implementation, security, and QA —
           so each decision has a documented reason, not a single opaque generation.
         </p>
