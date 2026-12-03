@@ -22,7 +22,7 @@ export default function ArchitecturePage() {
         </div>
         <div className="kpi-card">
           <span className="kpi-label">Tests</span>
-          <span className="kpi-value">64</span>
+          <span className="kpi-value">86</span>
           <span className="kpi-sub">all passing</span>
         </div>
       </section>

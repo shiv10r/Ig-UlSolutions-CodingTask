@@ -10,9 +10,16 @@ namespace ExpressionEvaluator.Core;
 /// </summary>
 public class BruteForceExpressionEvaluator : IExpressionEvaluator
 {
-    public double Evaluate(string expression) => EvaluateWithTrace(expression).Result;
+    public double Evaluate(string expression) => Run(expression, steps: null);
 
     public EvaluationTrace EvaluateWithTrace(string expression)
+    {
+        var steps = new List<EvaluationStep>();
+        var result = Run(expression, steps);
+        return new EvaluationTrace { Result = result, Steps = steps };
+    }
+
+    private static double Run(string expression, List<EvaluationStep>? steps)
     {
         var tokens = Tokenizer.Tokenize(expression);
 
@@ -24,18 +31,15 @@ public class BruteForceExpressionEvaluator : IExpressionEvaluator
             else ops.Add(token.Operator);
         }
 
-        var steps = new List<EvaluationStep>
-        {
-            new(0, "Tokenize expression", BuildState(values, ops))
-        };
+        steps?.Add(new EvaluationStep(0, "Tokenize expression", BuildState(values, ops)));
 
         ReducePass(values, ops, '*', '/', steps, "Resolve * and / (higher precedence)");
         ReducePass(values, ops, '+', '-', steps, "Resolve + and - (remaining pass)");
 
-        return new EvaluationTrace { Result = values[0], Steps = steps };
+        return values[0];
     }
 
-    private static void ReducePass(List<double> values, List<char> ops, char opA, char opB, List<EvaluationStep> steps, string passLabel)
+    private static void ReducePass(List<double> values, List<char> ops, char opA, char opB, List<EvaluationStep>? steps, string passLabel)
     {
         var i = 0;
         var announced = false;
@@ -45,7 +49,7 @@ public class BruteForceExpressionEvaluator : IExpressionEvaluator
             {
                 if (!announced)
                 {
-                    steps.Add(new EvaluationStep(steps.Count, passLabel, BuildState(values, ops)));
+                    steps?.Add(new EvaluationStep(steps.Count, passLabel, BuildState(values, ops)));
                     announced = true;
                 }
 
@@ -58,7 +62,7 @@ public class BruteForceExpressionEvaluator : IExpressionEvaluator
                 values.RemoveAt(i + 1);
                 ops.RemoveAt(i);
 
-                steps.Add(new EvaluationStep(
+                steps?.Add(new EvaluationStep(
                     steps.Count,
                     $"{Fmt(left)} {op} {Fmt(right)} = {Fmt(result)}",
                     BuildState(values, ops)));

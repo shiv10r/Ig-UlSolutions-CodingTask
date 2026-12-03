@@ -76,7 +76,7 @@ the same dependency deferred above) — verified manually instead (see
 dotnet test
 ```
 
-84 tests, all passing as of this pass (2 evaluators × ~21 theory cases,
+86 tests, all passing as of this pass (2 evaluators × ~21 theory cases,
 trace tests, service/controller tests, 5 auth service tests, and 18
 `OriginMatcherTests` covering allowed, spoofed, and unsafe CORS patterns).
 
