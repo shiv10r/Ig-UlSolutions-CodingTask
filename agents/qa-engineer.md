@@ -3,7 +3,7 @@
 ## Role
 Defines and maintains test coverage; the last gate before a PR is called done.
 
-## What's covered on this project (84 xUnit tests)
+## What's covered on this project (86 xUnit tests)
 
 - `OriginMatcherTests` — CORS origins: exact + pattern matches allowed;
   spoofed suffixes, other teams, wrong scheme rejected; unsafe patterns

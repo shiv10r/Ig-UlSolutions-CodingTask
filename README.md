@@ -52,7 +52,7 @@ identical contract — see [`docs/DESIGN.md`](docs/DESIGN.md).
 ```text
 src/ExpressionEvaluator.Core    evaluation logic (framework-agnostic)
 src/ExpressionEvaluator.Api     ASP.NET Core MVC Web API (Controllers/Services/Data/Models)
-tests/ExpressionEvaluator.Tests xUnit tests (64 tests)
+tests/ExpressionEvaluator.Tests xUnit tests (86 tests)
 dashboard/                      React/Vite/TS: login + live calculator + trace viewer
 docs/                           architecture, design, QA, deployment plan, ticket list
 agents/                         per-role responsibilities and checklists

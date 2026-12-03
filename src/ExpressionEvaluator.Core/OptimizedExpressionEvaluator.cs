@@ -10,12 +10,20 @@ namespace ExpressionEvaluator.Core;
 /// </summary>
 public class OptimizedExpressionEvaluator : IExpressionEvaluator
 {
-    public double Evaluate(string expression) => EvaluateWithTrace(expression).Result;
+    public double Evaluate(string expression) => Run(expression, steps: null);
 
     public EvaluationTrace EvaluateWithTrace(string expression)
     {
-        var tokens = Tokenizer.Tokenize(expression);
         var steps = new List<EvaluationStep>();
+        var result = Run(expression, steps);
+        return new EvaluationTrace { Result = result, Steps = steps };
+    }
+
+    // Trace text is only built when "steps" is supplied: building it costs O(n) per
+    // token, which would turn plain evaluation into O(n^2).
+    private static double Run(string expression, List<EvaluationStep>? steps)
+    {
+        var tokens = Tokenizer.Tokenize(expression);
 
         var terms = new List<double>();
         var pendingOp = '+';
@@ -26,34 +34,28 @@ public class OptimizedExpressionEvaluator : IExpressionEvaluator
             if (token.Type != TokenType.Number) continue;
 
             var value = token.Number;
-            string description;
+            var before = terms.Count > 0 ? terms[^1] : 0;
 
             switch (pendingOp)
             {
                 case '+':
                     terms.Add(value);
-                    description = $"Read {Fmt(value)}, pending op '+': push +{Fmt(value)} as a new term";
                     break;
                 case '-':
                     terms.Add(-value);
-                    description = $"Read {Fmt(value)}, pending op '-': push -{Fmt(value)} as a new term";
                     break;
                 case '*':
-                    var before = terms[^1];
                     terms[^1] *= value;
-                    description = $"Read {Fmt(value)}, pending op '*': {Fmt(before)} * {Fmt(value)} = {Fmt(terms[^1])} (resolved immediately, no backtracking)";
                     break;
                 case '/':
                     if (value == 0) throw new ExpressionException("Division by zero.");
-                    var beforeDiv = terms[^1];
                     terms[^1] /= value;
-                    description = $"Read {Fmt(value)}, pending op '/': {Fmt(beforeDiv)} / {Fmt(value)} = {Fmt(terms[^1])} (resolved immediately, no backtracking)";
                     break;
                 default:
                     throw new ExpressionException($"Unsupported operator '{pendingOp}'.");
             }
 
-            steps.Add(new EvaluationStep(steps.Count + 1, description, BuildState(terms)));
+            steps?.Add(new EvaluationStep(steps.Count + 1, Describe(pendingOp, before, value, terms[^1]), BuildState(terms)));
 
             var nextOpIndex = i + 1;
             if (nextOpIndex < tokens.Count)
@@ -61,10 +63,14 @@ public class OptimizedExpressionEvaluator : IExpressionEvaluator
         }
 
         var result = terms.Sum();
-        steps.Add(new EvaluationStep(steps.Count + 1, $"Sum all terms = {Fmt(result)}", Fmt(result)));
+        steps?.Add(new EvaluationStep(steps.Count + 1, $"Sum all terms = {Fmt(result)}", Fmt(result)));
 
-        return new EvaluationTrace { Result = result, Steps = steps };
+        return result;
     }
+
+    private static string Describe(char op, double before, double value, double after) => op is '+' or '-'
+        ? $"Read {Fmt(value)}, pending op '{op}': push {op}{Fmt(value)} as a new term"
+        : $"Read {Fmt(value)}, pending op '{op}': {Fmt(before)} {op} {Fmt(value)} = {Fmt(after)} (resolved immediately, no backtracking)";
 
     private static string BuildState(List<double> terms) => "[" + string.Join(", ", terms.Select(Fmt)) + "]";
 
